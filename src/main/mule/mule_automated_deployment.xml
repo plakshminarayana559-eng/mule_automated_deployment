@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="0ddef925-c9e9-4439-b202-77a9dc06084f" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="mule_automated_deploymentFlow" doc:id="cad44ff2-06eb-46a2-998d-48c31fb232e7" >
+		<http:listener doc:name="Listener" doc:id="d438e335-e363-426d-b63f-b58f5be9960b" config-ref="HTTP_Listener_config" path="/deploy"/>
+		<ee:transform doc:name="Transform Message" doc:id="c6bd2d47-9c94-4fc8-a8b2-e344464faa68" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "Mule Automated Deployment Successful",
+    project: "mule_automated_deployment",
+    status: "Ready"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Deployment Logger" doc:id="6541424e-57ca-497f-9fb7-710b2621fc1e" message="#[payload]"/>
+	</flow>
+</mule>
